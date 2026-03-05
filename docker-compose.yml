@@ -1,0 +1,40 @@
+---
+services:
+  ducksmoney:
+    # DucksMoney - билд образа из исходников
+    image: ducksmoney:latest
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    # Альтернатива: готовый образ (раскомментировать при откате)
+    # image: freqtradeorg/freqtrade:stable
+    # image: freqtradeorg/freqtrade:develop
+    # Use plotting image
+    # image: freqtradeorg/freqtrade:develop_plot
+    # # Enable GPU Image and GPU Resources (only relevant for freqAI)
+    # # Make sure to uncomment the whole deploy section
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+    container_name: ducksmoney
+    volumes:
+      - "./user_data:/ducksmoney/user_data"
+      # Монт исходников — правки кода сразу в контейнере, без пересборки
+      - "./ducksmoney:/ducksmoney/ducksmoney"
+    # Expose api on port 8080 (localhost only)
+    # Please read the https://www.freqtrade.io/en/stable/rest-api/ documentation
+    # for more information.
+    ports:
+      - "127.0.0.1:8080:8080"
+    # Default command used when running `docker compose up`
+    command: >
+      trade
+      --logfile /ducksmoney/user_data/logs/ducksmoney.log
+      --db-url sqlite:////ducksmoney/user_data/ducksmoney_trades.sqlite
+      --config /ducksmoney/user_data/config.json
+      --strategy DucksMoneyStrategy
